@@ -5,6 +5,8 @@ import play from '../../../assets/icons/icon_32_play.svg';
 import pause from '../../../assets/icons/icon32_pause.svg';
 import ic_volume from '../../../assets/icons/ic_volume.svg';
 import ic_mute from '../../../assets/icons/ic_mute.svg';
+import icon_next from '../../../assets/icons/icon_next.svg';
+import icon_prev from '../../../assets/icons/icon_prev.svg';
 import fullscreen from '../../../assets/icons/icon_32_fullscreen.svg';
 import cast from '../../../assets/icons/icon_32_cast.svg';
 import settings from '../../../assets/icons/icon_32_settings.svg';
@@ -580,9 +582,19 @@ const PlayerControlsView: Component<PlayerControlsProps> = (props) => {
             <div class={styles.leftButtonContainer} style={props.leftButtonContainerStyle}>
                 <img src={play} class={styles.play} alt="play" style={{display: !props.isPlaying ? "block" : "none" }} onClick={(ev)=>onPlay(ev)} onDblClick={(e) => e.stopPropagation()} />
                 <img src={pause} class={styles.pause} alt="pause" style={{display: props.isPlaying ? "block" : "none" }} onClick={(ev)=>onPause(ev)} onDblClick={(e) => e.stopPropagation()} />
+                <Show when={props.onPreviousVideo}>  
+                  <img src={icon_prev} class={styles.previous} alt="previous"  
+                    onClick={(e) => { props.onPreviousVideo?.(); props.onInteraction?.(); e.stopPropagation(); }}  
+                    onDblClick={(e) => e.stopPropagation()} />  
+                </Show>  
+                <Show when={props.onNextVideo}>  
+                  <img src={icon_next} class={styles.next} alt="next"  
+                    onClick={(e) => { props.onNextVideo?.(); props.onInteraction?.(); e.stopPropagation(); }}  
+                    onDblClick={(e) => e.stopPropagation()} />  
+                </Show>
                 <img src={props.volume ? ic_volume : ic_mute} class={styles.volume} alt="volume" onClick={(ev)=> onToggleVolume(ev)} onDblClick={(e) => e.stopPropagation()} />
                 <Show when={props.volume !== undefined}>
-                    <div style="position: relative; height: 24px; width: 92px; flex-shrink: 0" onDblClick={(e) => e.stopPropagation()}>
+                    <div style="position: relative; height: 24px; width: 92px; flex-shrink: 0; margin-left: -7px;" onDblClick={(e) => e.stopPropagation()}>
                         <div ref={volumeBar} class={styles.volumeBar} />
                         <div class={styles.volumeBarProgress} style={{ width: `${volumeWidth()}px` }} />
                         <div class={styles.volumeBarHandle} style={{ left: `${volumeWidth()}px` }} />
