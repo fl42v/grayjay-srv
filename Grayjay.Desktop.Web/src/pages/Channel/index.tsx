@@ -1,5 +1,5 @@
 import { createResource, type Component, Show, createMemo, createSignal, Switch, Match, createEffect, on, untrack, onMount, onCleanup } from 'solid-js';
-import { createResourceDefault, toHumanNumber } from '../../utility';
+import { createResourceDefault, toHumanNumber, dateFromAny } from '../../utility';
 import { ChannelBackend } from '../../backend/ChannelBackend';
 import { useLocation, useParams, useSearchParams } from '@solidjs/router';
 import { Event1 } from "../../utility/Event";
@@ -23,6 +23,8 @@ import ic_search from '../../assets/icons/search.svg';
 import InputText from '../../components/basics/inputs/InputText';
 import { Pager } from '../../backend/models/pagers/Pager';
 import { IPlatformContent } from '../../backend/models/content/IPlatformContent';
+import { IPlatformVideo } from '../../backend/models/content/IPlatformVideo';
+import { ContentType } from '../../backend/models/ContentType';
 import Anchor, { AnchorStyle } from '../../utility/Anchor';
 import StateGlobal from '../../state/StateGlobal';
 import { SubscriptionsBackend } from '../../backend/SubscriptionsBackend';
@@ -31,6 +33,8 @@ import { Portal } from 'solid-js/web';
 import UIOverlay from '../../state/UIOverlay';
 import { useFocus } from '../../FocusProvider';
 import IconButton from '../../components/buttons/IconButton';
+
+import { HistoryBackend } from '../../backend/HistoryBackend';
 
 interface ChannelTopBarInit {
   hideSubscriptionSettings: () => void;
@@ -221,7 +225,7 @@ const ChannelPage: Component = () => {
   };
 
   
-  const [channelPager$, setChannelPager] = createSignal<Pager<IPlatformContent>>();
+  const [channelPager$, setChannelPager] = createSignal<Pager<IPlatformVideo>>();
   //Tab lives in the URL so Back from a playlist restores it (Android parity).
   const tabParam$ = createMemo(() => Array.isArray(params.tab) ? params.tab[0] : params.tab);
   const activeTab$ = createMemo(() => {
@@ -237,6 +241,50 @@ const ChannelPage: Component = () => {
   const setActiveTab = (tab: string) => {
     setParams({ tab: tab === "Videos" ? undefined : tab }, { replace: true });
   };
+
+  enum FilterType {
+    Live = 0,
+    Planned,
+    Watched
+  }
+  const filters = [
+    {
+      name: "Live",
+      active: createSignal(true)
+    },
+    {
+      name: "Planned",
+      active: createSignal(true)
+    },
+    {
+      name: "Watched",
+      active: createSignal(true)
+    }
+  ];
+  function toggleFilter(index: number){
+    filters[index].active[1](!filters[index].active[0]());
+    const pager = channelPager$();
+    if(pager)
+      pager.setFilter(getFilter());
+  }
+  function getFilter() {
+    return (obj: IPlatformContent)=>{
+
+      if(obj.contentType == ContentType.MEDIA) {
+        const video = obj as IPlatformVideo;
+        if(!filters[FilterType.Live].active[0]() && video.isLive)
+          return false;
+        if(!filters[FilterType.Planned].active[0]() && ((dateFromAny(video.dateTime)?.diffNow()?.milliseconds ?? 0) > 0))
+          return false;
+      }
+
+      if(!filters[FilterType.Watched].active[0]()) {
+        if(((obj as any)?.metadata)?.watched)
+          return false;
+      }
+      return true;
+    };
+  }
 
   const [playlistsPager$, setPlaylistsPager] = createSignal<Pager<IPlatformContent>>();
   let playlistsLoading = false;
@@ -414,6 +462,28 @@ const ChannelPage: Component = () => {
                     updatePager(query$(), channel$()?.url ?? params.url)
                     }} 
                   focusable={true} />
+                </Show>
+
+                <Show when={!!filters}>
+                  <div class={styles.filters}>
+                    <For each={filters}>{(filter, i) =>
+                      <div 
+                        class={styles.filter}
+                        classList={{[styles.active]: filter.active[0]()}}
+                        onClick={()=>toggleFilter(i())}
+                        focusableOpts={{
+                          groupId: 'filters',
+                          groupType: 'horizontal',
+                          groupIndices: [i()],
+                          onPress: (el) => showSubscriptionSettings(el, subscription$()!)
+                        }}
+                      >
+                        <div class={styles.name}>
+                          {filter.name}
+                        </div>
+                      </div>
+                    }</For>
+                  </div>
                 </Show>
                       
                 <Show when={error$()}>

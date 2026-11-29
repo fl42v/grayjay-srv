@@ -68,7 +68,7 @@ namespace Grayjay.ClientServer.Controllers
         }
 
         [HttpGet]
-        public PagerResult<PlatformContent> ChannelContentLoad(string url = null)
+        public PagerResult<PlatformVideo> ChannelContentLoad(string url = null)
         {
             Logger.w(nameof(ChannelController), $"ChannelContentLoad started");
             Stopwatch watch = Stopwatch.StartNew();
@@ -77,7 +77,7 @@ namespace Grayjay.ClientServer.Controllers
             state.ChannelPager = pager;
             watch.Stop();
             Logger.w(nameof(ChannelController), $"ChannelContentLoad took {watch.Elapsed.TotalMilliseconds}ms");
-            return pager.AsPagerResult();
+            return pager.AsPagerResult(x => x is PlatformVideo, y => StateHistory.AddVideoMetadata((PlatformVideo)y));
         }
         [HttpGet]
         public bool CanSearchChannel(string url)
@@ -94,10 +94,10 @@ namespace Grayjay.ClientServer.Controllers
             var state = this.State().ChannelState;
             var pager = StatePlatform.SearchChannelContent(url ?? state.ChannelLoaded?.Url ?? "", query);
             state.ChannelPager = pager;
-            return pager.AsPagerResult(x => x is PlatformVideo, y => (PlatformVideo)y);
+            return pager.AsPagerResult(x => x is PlatformVideo, y => StateHistory.AddVideoMetadata((PlatformVideo)y));
         }
         [HttpGet]
-        public PagerResult<PlatformContent> ChannelContentNextPage()
+        public PagerResult<PlatformVideo> ChannelContentNextPage()
         {
             var state = this.State().ChannelState;
             try
@@ -106,12 +106,14 @@ namespace Grayjay.ClientServer.Controllers
                 {
                     var home = EnsureChannelPager();
                     home.NextPage();
-                    return home.AsPagerResult();
+                    return home.AsPagerResult(x => x is PlatformVideo, y => {
+                        return StateHistory.AddVideoMetadata((PlatformVideo)y);
+                    });
                 }
             }
             catch (Exception ex)
             {
-                return new PagerResult<PlatformContent>()
+                return new PagerResult<PlatformVideo>()
                 {
                     Results = new PlatformVideo[0],
                     HasMore = false,
