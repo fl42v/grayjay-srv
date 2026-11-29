@@ -26,6 +26,8 @@ namespace Grayjay.ClientServer
         public IWindowProvider GetWindowProviderOrThrow() => WindowProvider ?? throw new InvalidOperationException("No WindowProvider set");
         public bool ServerMode = true;
         public bool HeadlessMode = true;
+        public string? Host = null;
+        public int? Port = null;
 
         public WebSocketEndpoint WebSocket { get; private set; } = new WebSocketEndpoint("/ws");
         public ManualResetEventSlim StartedResetEvent = new ManualResetEventSlim(false);
@@ -35,13 +37,21 @@ namespace Grayjay.ClientServer
         public bool UseTokenSecurity { get; private set; } = true;
         private ConcurrentDictionary<string, string> _tokens = new ConcurrentDictionary<string, string>();
 
-        public GrayjayServer(IWindowProvider windowProvider = null, bool isHeadlessMode = false, bool isServerMode = false, bool tokenSecurity = true)
-        {
+        public GrayjayServer(
+            IWindowProvider windowProvider = null,
+            bool isHeadlessMode = false,
+            bool isServerMode = false,
+            bool tokenSecurity = true,
+            string? host = null,
+            int? port = null
+        ) {
             WindowProvider = windowProvider;
             HeadlessMode = isHeadlessMode;
             ServerMode = isServerMode;
             Instance = this;
             UseTokenSecurity = tokenSecurity;
+            Host = host;
+            Port = port;
         }
 
         public async Task RunServerAsync(string proxyUrl = null, CancellationToken cancellationToken = default)
@@ -54,7 +64,11 @@ namespace Grayjay.ClientServer
             var builder = WebApplication.CreateBuilder();
             builder.WebHost.ConfigureKestrel(serverOptions =>
             {
-                if (ServerMode)
+                if ((Host is not null) && Port.HasValue) {
+                    Logger.Info<GrayjayServer>($"Listening on {Host}:{Port.Value}");
+                    serverOptions.Listen(IPAddress.Parse(Host), Port.Value);
+                }
+                else if (ServerMode)
                 {
                     Logger.Info<GrayjayServer>("Running in Server mode, listening to all ips on port 11338");
                     serverOptions.Listen(IPAddress.Any, 11338);

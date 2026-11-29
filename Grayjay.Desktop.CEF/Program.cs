@@ -439,6 +439,9 @@ namespace Grayjay.Desktop
             double? scaleFactor = args?.FirstOrDefault(a => a.StartsWith("--scale-factor=")) is string s && double.TryParse(s["--scale-factor=".Length..], out var v) ? v : null;
             StateApp.InputSource = args?.FirstOrDefault(a => a.StartsWith("--input-source="))?["--input-source=".Length..];
 
+            string? host = args?.FirstOrDefault(a => a.StartsWith("--host=")) is string s1 ? s1["--host=".Length..] : null;
+            int? port = args?.FirstOrDefault(a => a.StartsWith("--port=")) is string s2 && int.TryParse(s2["--port=".Length..], out var v1) ? v1 : null;
+
             if (isHeadless || isServer)
             {
                 if (disableSecurity)
@@ -713,7 +716,10 @@ namespace Grayjay.Desktop
             server = new GrayjayServer((!isServer && cef != null ? new CEFWindowProvider(cef, linuxCdm) : null),
                 isHeadless, 
                 isServer,
-                !(disableSecurity && (isHeadless || isServer)));
+                !(disableSecurity && (isHeadless || isServer)),
+                host,
+                port
+            );
             if (window != null)
             {
                 var windowWrapped = new CEFWindowProvider.Window(window);
