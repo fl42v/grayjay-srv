@@ -4,10 +4,13 @@
   - [914](https://github.com/futo-org/Grayjay.Desktop/pull/914) -- [slow af] `<C-c>` support;
   - [525](https://github.com/futo-org/Grayjay.Desktop/pull/525) -- [bugged] enqueue opens mini-player when no video is playing;
   - [911](https://github.com/futo-org/Grayjay.Desktop/pull/911) -- add watch progress to some pages;
+  - [1000](https://github.com/futo-org/Grayjay.Desktop/pull/1000) -- don't unload pages when maximizing/minimizing the player (keeps scrollback position);
+
 - other changes:
-  - add `--host=$host` and `--port=$port` cmdline options for easier self-hosting (also applicable to `--headless`, not only `--server`)
-  - change default subscription page filters to `media` only (hide watched, lives and other trash by default)
-  - add watch progress and filters to channel pages (videos tab only, may break some plugins)
+  - add `--host=$host` and `--port=$port` cmdline options for easier self-hosting (also applicable to `--headless`, not only `--server`);
+  - change default subscription page filters to `media` only (hide watched, lives and other trash by default);
+  - add watch progress and filters to channel pages (videos tab only, may break some plugins);
+  - add next/previous buttons to the video player (playlist navigation only so far, no auto-enqueue from recommendations);
 
 ## using on nixos
 add the following overlay:
@@ -17,8 +20,8 @@ add the following overlay:
     .overrideAttrs (_: {
       src = prev.fetchgit {
         url = "https://github.com/fl42v/grayjay-srv.git";
-        rev = "68574cec18323d2fa0bb01b8e17999440a577093";
-        hash = "sha256-qkfLuzmWHe8UiXrlRhvElTb4+cYm6/+pd0TmL8511rA=";
+        rev = "ac2038530b04ea2d6d3f21b22e25353db8c56547";
+        hash = "sha256-SjFnAM5zn6EGx/7LKA2DrcwXMWIvU21adRbbCy1N8K0=";
         fetchLFS = true;
         name = "source";
       };
