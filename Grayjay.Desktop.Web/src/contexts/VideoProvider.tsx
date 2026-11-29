@@ -182,7 +182,9 @@ export const VideoProvider: ParentComponent<VideoContextProps> = (props) => {
     const addToQueue = (video: IPlatformVideo) => { 
         const currentIndex = index();
         if (currentIndex === undefined) {
-            openVideo(video);
+	    setIndex(0);
+            setQueue([ video ]);
+            setState(VideoState.Minimized);
             return;
         }
 
