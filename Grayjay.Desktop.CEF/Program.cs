@@ -698,6 +698,18 @@ namespace Grayjay.Desktop
 
 
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+            Console.CancelKeyPress += (sender, e) =>
+            {
+                e.Cancel = true; // Prevent immediate termination; handle gracefully below
+                Logger.i(nameof(Program), "Received SIGINT, shutting down gracefully.");
+                cancellationTokenSource.Cancel();
+            };
+
+            AppDomain.CurrentDomain.ProcessExit += (sender, e) =>
+            {
+                cancellationTokenSource.Cancel();
+            };
+
             server = new GrayjayServer((!isServer && cef != null ? new CEFWindowProvider(cef, linuxCdm) : null),
                 isHeadless, 
                 isServer,
