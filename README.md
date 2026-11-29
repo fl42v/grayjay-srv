@@ -1,3 +1,32 @@
+# changes made:
+- applied PRs:
+  - [990](https://github.com/futo-org/Grayjay.Desktop/pull/990) -- mark as watched;
+  - [914](https://github.com/futo-org/Grayjay.Desktop/pull/914) -- [slow af] `<C-c>` support;
+  - [525](https://github.com/futo-org/Grayjay.Desktop/pull/525) -- [bugged] enqueue opens mini-player when no video is playing;
+  - [911](https://github.com/futo-org/Grayjay.Desktop/pull/911) -- add watch progress to some pages;
+- other changes:
+  - add `--host=$host` and `--port=$port` cmdline options for easier self-hosting (also applicable to `--headless`, not only `--server`)
+  - change default subscription page filters to `media` only (hide watched, lives and other trash by default)
+  - add watch progress and filters to channel pages (videos tab only, may break some plugins)
+
+## using on nixos
+add the following overlay:
+```nix
+(final: prev: {
+  grayjay = (prev.grayjay
+    .overrideAttrs (_: {
+      src = prev.fetchgit {
+        url = "https://github.com/fl42v/grayjay-srv.git";
+        rev = "68574cec18323d2fa0bb01b8e17999440a577093";
+        hash = "sha256-qkfLuzmWHe8UiXrlRhvElTb4+cYm6/+pd0TmL8511rA=";
+        fetchLFS = true;
+        name = "source";
+      };
+    })
+  );
+})
+```
+> Note: `overlay` is important here, 'cause `grayjay-frontend` and `grayjay-libcurlshim` `inherit (grayjay) src`. You can technically `override`/`overrideAttrs` all 3 of them, tho, if you so choose.
 
 # Grayjay Desktop
 Grayjay is a multi-platform media application that allows you to watch content from multiple platforms in a single application. Using an extendable plugin system developers can make new integrations with additional platforms. Plugins are cross-compatible between Android and Desktop.
