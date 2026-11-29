@@ -137,15 +137,15 @@ const SubscriptionsPage: Component = () => {
     },
     {
       name: "Playlists",
-      active: createSignal(true)
+      active: createSignal(false)
     },
     {
       name: "Posts",
-      active: createSignal(true)
+      active: createSignal(false)
     },
     {
       name: "Live",
-      active: createSignal(true)
+      active: createSignal(false)
     },
     {
       name: "Planned",
@@ -153,7 +153,7 @@ const SubscriptionsPage: Component = () => {
     },
     {
       name: "Watched",
-      active: createSignal(true)
+      active: createSignal(false)
     }
   ];
   function toggleFilter(index: number){
