@@ -12,6 +12,20 @@
   - add watch progress and filters to channel pages (videos tab only, may break some plugins);
   - add next/previous buttons to the video player (playlist navigation only so far, no auto-enqueue from recommendations);
 
+## observed bugs / bad ux to investigate
+- scrolling sucks ass everywhere except the player view. Arrow keys don't work at all, and vimfx' j/k only work if you press either before the page fully loads or toggle some script on/off in the devtools. Mb related to keyboard handling.
+- many onclick events are handled not by the elements themselves but rather by #root => can't trigger those with vimfx. I fucking hate modern webdev practices.
+- if the "watched = false" filter is applied when everything is watched, no new content loads (both channel and subscriptions pages);
+- "watched = false" sometimes requires toggling off and on again (not re-applied on progress being updated?);
+- the state of filters (what's active) and sidebar (opened/collapsed) is not stored;
+- [pr: 525] the player doesn't actually open, yet the video itself starts playing;
+- the home page is basically useless but is active by default;
+- can't open a video in new tab;
+- sidebar's "new window" is useless in headless/server mode;
+- cast icon is shown despite cast being off in settings;
+- no tooltips whatsoever;
+- queue doesn't survive page reloads;
+
 ## using on nixos
 add the following overlay:
 ```nix
