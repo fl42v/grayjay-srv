@@ -18,13 +18,26 @@
 - if the "watched = false" filter is applied when everything is watched, no new content loads (both channel and subscriptions pages);
 - "watched = false" sometimes requires toggling off and on again (not re-applied on progress being updated?);
 - the state of filters (what's active) and sidebar (opened/collapsed) is not stored;
-- [pr: 525] the player doesn't actually open, yet the video itself starts playing;
+- [pr: 525] the player 't actually open, yet the vdoesnideo itself starts playing;
 - the home page is basically useless but is active by default;
 - can't open a video in new tab;
 - sidebar's "new window" is useless in headless/server mode;
 - cast icon is shown despite cast being off in settings;
 - no tooltips whatsoever;
 - queue doesn't survive page reloads;
+- no subscription import/export
+  - import can be handled externally when running in headless/server mode with smth like
+    ```nushell
+    open newpipe_subscriptions_202612012044.json
+      | get subscriptions
+      | get url
+      | each {
+        str replace ":" "%3A"
+          | str replace --all "/" "%2F"
+          | http get $'http://127.0.0.1:40800/subscriptions/Subscribe?url=($in)'
+      }
+  ```
+- subscription group/channel selection made harder by one-line + scrolling layout, i'd rather it was a grid
 
 ## using on nixos
 add the following overlay:
