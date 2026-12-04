@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "@solidjs/router";
 import { useVideo, VideoState } from "./contexts/VideoProvider";
 import { createResourceDefault } from "./utility";
 import { WindowBackend } from "./backend/WindowBackend";
+import UIOverlay from "./state/UIOverlay";
 
 type NodeId = string;
 
@@ -1277,7 +1278,9 @@ export function FocusProvider(props: { children: JSX.Element }) {
             video!.actions.setState(VideoState.Minimized);
             return true;
         } else if (state === VideoState.Minimized) {
-            video!.actions.closeVideo();
+            UIOverlay.overlayConfirm({  
+                yes: () => video!.actions.closeVideo()  
+            }, "Close the video?");
             return true;
         }
         
