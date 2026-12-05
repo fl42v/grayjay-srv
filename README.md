@@ -11,7 +11,7 @@
   - change default subscription page filters to `media` only (hide watched, lives and other trash by default);
   - add watch progress and filters to channel pages (videos tab only, may break some plugins);
   - add next/previous buttons to the video player (playlist navigation only so far, no auto-enqueue from recommendations);
-  - fucking ask before closing the minimized video, at least with `<Esc>`
+  - fucking ask before closing the minimized video, at least with `<Esc>, and overwriting the queue, when not at its end`
 
 ## observed bugs / bad ux to investigate
 - scrolling sucks ass everywhere except the player view. Arrow keys don't work at all, and vimfx' j/k only work if you press either before the page fully loads or toggle some script on/off in the devtools. Mb related to keyboard handling.
@@ -48,8 +48,8 @@ add the following overlay:
     .overrideAttrs (_: {
       src = prev.fetchgit {
         url = "https://github.com/fl42v/grayjay-srv.git";
-        rev = "ac2038530b04ea2d6d3f21b22e25353db8c56547";
-        hash = "sha256-SjFnAM5zn6EGx/7LKA2DrcwXMWIvU21adRbbCy1N8K0=";
+        rev = "ddc342af27d9b5b18d7dfbefc5b6e9a99b796cc0";
+        hash = "";
         fetchLFS = true;
         name = "source";
       };
