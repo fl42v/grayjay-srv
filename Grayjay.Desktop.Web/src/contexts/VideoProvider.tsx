@@ -95,7 +95,31 @@ export const VideoProvider: ParentComponent<VideoContextProps> = (props) => {
     // Kept until the view takes it; valid only while its load is still the newest request.
     let preloadedVideoLoad: IVideoLoadResult | undefined;
 
-    const openVideo = (v: IPlatformVideo, time?: Duration, videoState?: VideoState) => { 
+    // TODO: expose an actual isPlaying state if this prooves insufficient
+    const confirmQueueReplacement = async (): Promise<boolean> => {
+        if (state() === VideoState.Closed)
+            return true;
+
+        const q = queue();
+        const i = index();
+        if (q !== undefined && i !== undefined && i === q.length - 1)
+            // last in queue, nothing to loose
+            return true;
+
+        const res = await UIOverlay.dialog({
+            title: "Please confirm",
+            description: "The queue isn't empty. Opening another video will replace it.",
+            buttons: [
+                { title: "Cancel", style: "none", onClick: () => {} },
+                { title: "Okay", style: "primary", onClick: () => {} }
+            ]
+        });
+        return (res?.button ?? 0) === 1;
+    };
+
+    const openVideo = async (v: IPlatformVideo, time?: Duration, videoState?: VideoState) => {
+        if (!(await confirmQueueReplacement()))
+            return;
         const desiredVideoState = videoState ?? VideoState.Maximized;
         batch(() => {
             setIndex(0);
@@ -107,6 +131,8 @@ export const VideoProvider: ParentComponent<VideoContextProps> = (props) => {
         });
     };
     const openVideoByUrl = async (url: string, time?: Duration, videoState?: VideoState) => { 
+        if (!(await confirmQueueReplacement()))
+            return;
         const desiredVideoState = videoState ?? VideoState.Maximized;
         if (state() !== desiredVideoState)
             setState(desiredVideoState);
@@ -182,7 +208,7 @@ export const VideoProvider: ParentComponent<VideoContextProps> = (props) => {
     const addToQueue = (video: IPlatformVideo) => { 
         const currentIndex = index();
         if (currentIndex === undefined) {
-	    setIndex(0);
+            setIndex(0);
             setQueue([ video ]);
             setState(VideoState.Minimized);
             return;
